@@ -15,7 +15,7 @@ public class RoleDAOImpl  implements RoleDAO {
     //find a role by ID
     @Override
     public Optional<Role> findById(int roleId) {
-        String sql = "SELECT * FROM roles WHERE role_id = ?";
+        String sql = "SELECT * FROM role WHERE role_id = ?";
         try(Connection connection = DatabaseConnection.getConnection();
         PreparedStatement statement = connection.prepareStatement(sql)){
             statement.setInt(1,roleId);
