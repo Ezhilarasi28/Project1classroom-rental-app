@@ -7,6 +7,7 @@ public class Booking {
 
     private int bookingId; // Stores the unique booking ID
     private Customer customer; // Stores the customer who makes the booking
+    private UserAccount userAccount;
     private Classroom classroom; // Stores the selected classroom
     private LocalDate bookingDate; // Stores the booking date
     private LocalTime startTime; // Stores the booking start time
@@ -16,12 +17,15 @@ public class Booking {
     public Booking() { // Creates an empty booking object
     }
 
+
     // Creates a new booking before saving to the database
-    public Booking(Customer customer, Classroom classroom,
-                   LocalDate bookingDate, LocalTime startTime,
-                   LocalTime endTime, String comments) {
+    public Booking(Customer customer, UserAccount userAccount,
+                   Classroom classroom, LocalDate bookingDate,
+                   LocalTime startTime, LocalTime endTime,
+                   String comments) {
 
         this.customer = customer;
+        this.userAccount = userAccount;
         this.classroom = classroom;
         this.bookingDate = bookingDate;
         this.startTime = startTime;
@@ -31,15 +35,17 @@ public class Booking {
 
     // Creates an existing booking from the database
     public Booking(int bookingId, Customer customer,
-                   Classroom classroom, LocalDate bookingDate,
-                   LocalTime startTime, LocalTime endTime,
-                   String comments) {
+                   UserAccount userAccount, Classroom classroom,
+                   LocalDate bookingDate, LocalTime startTime,
+                   LocalTime endTime, String comments) {
 
-        this(customer, classroom, bookingDate,
+        this(customer, userAccount, classroom, bookingDate,
                 startTime, endTime, comments);
 
         this.bookingId = bookingId;
     }
+
+    // Getters and setters
 
     public int getBookingId() {
         return bookingId;
@@ -55,6 +61,14 @@ public class Booking {
 
     public void setCustomer(Customer customer) {
         this.customer = customer;
+    }
+
+    public UserAccount getUserAccount() {
+        return userAccount;
+    }
+
+    public void setUserAccount(UserAccount userAccount) {
+        this.userAccount = userAccount;
     }
 
     public Classroom getClassroom() {
