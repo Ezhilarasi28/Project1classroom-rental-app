@@ -122,10 +122,11 @@ public class CustomerDAOImpl implements CustomerDAO {
     public boolean update(Customer customer) {
 
         String sql = """
-                UPDATE customers
-                SET customer_name = ?, email = ?, phone = ?, organisation_name = ?
-                WHERE customer_id = ?
-                """;
+            UPDATE customers
+            SET customer_type = ?, name = ?, email = ?,
+                phone = ?, organisation_name = ?
+            WHERE customer_id = ?
+            """;
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
