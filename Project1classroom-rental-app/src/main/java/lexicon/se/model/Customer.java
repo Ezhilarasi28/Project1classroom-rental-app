@@ -15,7 +15,7 @@ public class Customer {
     }
 
 
-    public Customer(CustomerType customerType, int customerId, String name, String email, String phone, String organisationName) {
+    public Customer(CustomerType customerType, String name, String email, String phone, String organisationName) {
         this.customerType = customerType;
         this.name = name;
         this.email = email;
@@ -23,7 +23,13 @@ public class Customer {
         this.organisationName = organisationName;
     }
     //used to create a customer object with an existing database ID
-    public Customer(int customerId, CustomerType customerType, String name, String email, String phone, String organisationName) {
+    public Customer(int customerId, CustomerType customerType, String name, String email, String phone, String organisationName)
+    {
+        this.customerType = customerType;
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.organisationName = organisationName;
         this.customerId = customerId;
     }
 
