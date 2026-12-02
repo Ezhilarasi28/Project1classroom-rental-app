@@ -7,6 +7,7 @@ public class Booking {
 
     private int bookingId; // Stores the unique booking ID
     private Customer customer; // Stores the customer who makes the booking
+    private UserAccount userAccount;
     private Classroom classroom; // Stores the selected classroom
     private LocalDate bookingDate; // Stores the booking date
     private LocalTime startTime; // Stores the booking start time
@@ -22,6 +23,7 @@ public class Booking {
                    LocalTime endTime, String comments) {
 
         this.customer = customer;
+        this.userAccount = userAccount;
         this.classroom = classroom;
         this.bookingDate = bookingDate;
         this.startTime = startTime;
@@ -30,7 +32,7 @@ public class Booking {
     }
 
     // Creates an existing booking from the database
-    public Booking(int bookingId, Customer customer,
+    public Booking(int bookingId, Customer customer,UserAccount userAccount,
                    Classroom classroom, LocalDate bookingDate,
                    LocalTime startTime, LocalTime endTime,
                    String comments) {
@@ -40,6 +42,7 @@ public class Booking {
 
         this.bookingId = bookingId;
     }
+    //getters and setters
 
     public int getBookingId() {
         return bookingId;
@@ -55,6 +58,14 @@ public class Booking {
 
     public void setCustomer(Customer customer) {
         this.customer = customer;
+    }
+
+    public UserAccount getUserAccount() {
+        return userAccount;
+    }
+
+    public void setUserAccount(UserAccount userAccount) {
+        this.userAccount = userAccount;
     }
 
     public Classroom getClassroom() {
