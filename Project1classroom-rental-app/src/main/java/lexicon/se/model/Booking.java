@@ -17,10 +17,12 @@ public class Booking {
     public Booking() { // Creates an empty booking object
     }
 
+
     // Creates a new booking before saving to the database
-    public Booking(Customer customer, Classroom classroom,
-                   LocalDate bookingDate, LocalTime startTime,
-                   LocalTime endTime, String comments) {
+    public Booking(Customer customer, UserAccount userAccount,
+                   Classroom classroom, LocalDate bookingDate,
+                   LocalTime startTime, LocalTime endTime,
+                   String comments) {
 
         this.customer = customer;
         this.userAccount = userAccount;
@@ -32,17 +34,18 @@ public class Booking {
     }
 
     // Creates an existing booking from the database
-    public Booking(int bookingId, Customer customer,UserAccount userAccount,
-                   Classroom classroom, LocalDate bookingDate,
-                   LocalTime startTime, LocalTime endTime,
-                   String comments) {
+    public Booking(int bookingId, Customer customer,
+                   UserAccount userAccount, Classroom classroom,
+                   LocalDate bookingDate, LocalTime startTime,
+                   LocalTime endTime, String comments) {
 
-        this(customer, classroom, bookingDate,
+        this(customer, userAccount, classroom, bookingDate,
                 startTime, endTime, comments);
 
         this.bookingId = bookingId;
     }
-    //getters and setters
+
+    // Getters and setters
 
     public int getBookingId() {
         return bookingId;
