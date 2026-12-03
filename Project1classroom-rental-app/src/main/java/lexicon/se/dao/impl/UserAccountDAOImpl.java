@@ -25,7 +25,7 @@ public class UserAccountDAOImpl implements UserAccountDAO {
 
         String sql = """
                 INSERT INTO user_account
-                (customer_id, role_id, full_name, email, password_hash)
+                (customer_id, role_id, full_name, email, password)
                 VALUES (?, ?, ?, ?, ?)
                 """;
 
@@ -160,7 +160,7 @@ public class UserAccountDAOImpl implements UserAccountDAO {
         String sql = """
                 UPDATE user_account
                 SET customer_id = ?, role_id = ?,
-                    full_name = ?, email = ?, password_hash = ?
+                    full_name = ?, email = ?, password = ?
                 WHERE user_id = ?
                 """;
 
@@ -212,7 +212,7 @@ public class UserAccountDAOImpl implements UserAccountDAO {
         statement.setInt(2, userAccount.getRole().getRoleId());
         statement.setString(3, userAccount.getFullName());
         statement.setString(4, userAccount.getEmail());
-        statement.setString(5, userAccount.getPasswordHash());
+        statement.setString(5, userAccount.getPassword());
     }
 
     // Convert a database record into a UserAccount object
@@ -241,7 +241,7 @@ public class UserAccountDAOImpl implements UserAccountDAO {
                 role,
                 result.getString("full_name"),
                 result.getString("email"),
-                result.getString("password_hash")
+                result.getString("password")
         );
     }
 }

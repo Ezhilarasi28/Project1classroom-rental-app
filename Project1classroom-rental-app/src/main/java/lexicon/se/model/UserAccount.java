@@ -6,7 +6,7 @@ public class UserAccount {
     private Role role; // Stores the user's role
     private String fullName; // Stores the user's full name
     private String email; // Stores the login email
-    private String passwordHash; // Stores the protected password hash
+    private String password; // Stores the dummy password for testing
 
     public UserAccount() { // Creates an empty user account
     }
@@ -14,21 +14,21 @@ public class UserAccount {
     // Creates a new user account before saving to the database
     public UserAccount(Customer customer, Role role,
                        String fullName, String email,
-                       String passwordHash) {
+                       String password) {
 
         this.customer = customer;
         this.role = role;
         this.fullName = fullName;
         this.email = email;
-        this.passwordHash = passwordHash;
+        this.password = password;
     }
 
     // Creates an existing user account from the database
     public UserAccount(int userId, Customer customer,
                        Role role, String fullName,
-                       String email, String passwordHash) {
+                       String email, String password) {
 
-        this(customer, role, fullName, email, passwordHash);
+        this(customer, role, fullName, email, password);
         this.userId = userId;
     }
 
@@ -72,12 +72,12 @@ public class UserAccount {
         this.email = email;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
+    public String getPassword() {
+        return password;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
 }

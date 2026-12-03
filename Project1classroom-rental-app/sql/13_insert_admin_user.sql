@@ -1,13 +1,13 @@
 USE classroom_booking_db;
 
 INSERT INTO user_account
-    (customer_id, role_id, full_name, email, password_hash)
+    (customer_id, role_id, full_name, email, password)
 VALUES (
     NULL,
     (SELECT role_id FROM role WHERE role_name = 'ADMIN'),
     'System Admin',
     'admin@classroom.com',
-    'PASTE_YOUR_GENERATED_HASH_HERE'
+        'Admin123'
 );
 
 
