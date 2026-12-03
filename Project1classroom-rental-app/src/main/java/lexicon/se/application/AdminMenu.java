@@ -5,6 +5,10 @@ import lexicon.se.service.ClassroomService;
 import java.util.List;
 import lexicon.se.service.EquipmentService;
 import java.util.Optional;
+import lexicon.se.model.Customer;
+import lexicon.se.model.Booking;
+import lexicon.se.service.CustomerService;
+import lexicon.se.service.BookingService;
 
 import lexicon.se.model.UserAccount;
 
@@ -13,6 +17,8 @@ public class AdminMenu {
     private final InputHelper input;
     private final ClassroomService classroomService;
     private final EquipmentService equipmentService;
+    private final CustomerService customerService;
+    private final BookingService bookingService;
 
 
     // Constructor
@@ -20,6 +26,8 @@ public class AdminMenu {
         this.classroomService = new ClassroomService();
         this.equipmentService = new EquipmentService();
         this.input = input;
+        this.customerService = new CustomerService();
+        this.bookingService = new BookingService();
     }
 
     // Starts the admin menu
@@ -40,13 +48,10 @@ public class AdminMenu {
 
                 case 2 -> manageEquipment();
 
-                case 3 -> System.out.println("View customers");
-
-                case 4 -> System.out.println("View bookings by room");
-
-                case 5 -> System.out.println("View bookings by customer");
-
-                case 6 -> System.out.println("View upcoming bookings");
+                case 3 -> viewCustomers();
+                case 4 -> viewBookingsByRoom();
+                case 5 -> viewBookingsByCustomer();
+                case 6 -> viewUpcomingBookings();
 
                 case 7 -> {
                     running = false;
@@ -638,6 +643,158 @@ public class AdminMenu {
             System.out.println("Failed to remove equipment: "
                     + e.getMessage());
         }
+    }
+    // Display all registered customers
+    private void viewCustomers() {
+
+        try {
+            List<Customer> customers =
+                    customerService.findAllCustomers();
+
+            System.out.println("\n========== ALL CUSTOMERS ==========");
+
+            if (customers.isEmpty()) {
+                System.out.println("No customers found.");
+                return;
+            }
+
+            for (Customer customer : customers) {
+
+                System.out.println("----------------------------------------");
+
+                System.out.println("Customer ID: " +
+                        customer.getCustomerId());
+
+                System.out.println("Name: " +
+                        customer.getName());
+
+                System.out.println("Customer type: " +
+                        customer.getCustomerType());
+
+                System.out.println("Email: " +
+                        customer.getEmail());
+
+                System.out.println("Phone: " +
+                        customer.getPhone());
+
+                System.out.println("Organisation: " +
+                        (customer.getOrganisationName() == null
+                                ? "Not applicable"
+                                : customer.getOrganisationName()));
+            }
+
+            System.out.println("----------------------------------------");
+
+            System.out.println("Total customers: " +
+                    customers.size());
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to load customers: " +
+                    e.getMessage());
+        }
+    }
+    // Display bookings for a selected customer
+    private void viewBookingsByCustomer() {
+
+        System.out.println("\n========== BOOKINGS BY CUSTOMER ==========");
+
+        viewCustomers();
+
+        int customerId =
+                input.readInt("Enter customer ID: ");
+
+        try {
+            List<Booking> bookings =
+                    bookingService.findByCustomerId(customerId);
+
+            displayBookings(bookings);
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to load bookings: " +
+                    e.getMessage());
+        }
+    }
+    // Display bookings for a selected classroom
+    private void viewBookingsByRoom() {
+
+        System.out.println("\n========== BOOKINGS BY ROOM ==========");
+
+        viewAllClassrooms();
+
+        int classroomId =
+                input.readInt("Enter classroom ID: ");
+
+        try {
+            List<Booking> bookings =
+                    bookingService.findByClassroomId(classroomId);
+
+            displayBookings(bookings);
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to load bookings: " +
+                    e.getMessage());
+        }
+    }
+    // Display all upcoming bookings
+    private void viewUpcomingBookings() {
+
+        System.out.println("\n========== UPCOMING BOOKINGS ==========");
+
+        try {
+            List<Booking> bookings =
+                    bookingService.findUpcomingBookings();
+
+            displayBookings(bookings);
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to load bookings: " +
+                    e.getMessage());
+        }
+    }
+    // Reusable method to display booking information
+    private void displayBookings(List<Booking> bookings) {
+
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings found.");
+            return;
+        }
+
+        for (Booking booking : bookings) {
+
+            System.out.println("----------------------------------------");
+
+            System.out.println("Booking ID: " +
+                    booking.getBookingId());
+
+            System.out.println("Customer: " +
+                    booking.getCustomer().getName());
+
+            System.out.println("Booked by: " +
+                    booking.getUserAccount().getFullName());
+
+            System.out.println("Classroom: " +
+                    booking.getClassroom().getName());
+
+            System.out.println("Booking date: " +
+                    booking.getBookingDate());
+
+            System.out.println("Start time: " +
+                    booking.getStartTime());
+
+            System.out.println("End time: " +
+                    booking.getEndTime());
+
+            System.out.println("Comments: " +
+                    (booking.getComments() == null ||
+                            booking.getComments().isBlank()
+                            ? "None"
+                            : booking.getComments()));
+        }
+
+        System.out.println("----------------------------------------");
+
+        System.out.println("Total bookings: " +
+                bookings.size());
     }
         }
 
