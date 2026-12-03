@@ -38,7 +38,7 @@ public class AdminMenu {
             switch (choice) {
                 case 1 -> manageClassrooms();
 
-                case 2 -> System.out.println("Manage equipment");
+                case 2 -> manageEquipment();
 
                 case 3 -> System.out.println("View customers");
 
@@ -118,7 +118,193 @@ public class AdminMenu {
                         "Invalid choice. Please select 1 to 7.");
             }//closes switch
         }//closes while loop
-    }//closes the manageclassroom() method
+    }
+
+        // Display equipment management menu
+        private void manageEquipment() {
+
+            boolean running = true;
+
+            while (running) {
+
+                System.out.println("\n========================================");
+                System.out.println("         EQUIPMENT MANAGEMENT");
+                System.out.println("========================================");
+                System.out.println("1. View all equipment");
+                System.out.println("2. Add equipment");
+                System.out.println("3. Update equipment");
+                System.out.println("4. Delete equipment");
+                System.out.println("5. Back");
+                System.out.println("----------------------------------------");
+
+                int choice = input.readInt("Enter your choice: ");
+
+                switch (choice) {
+                    case 1 -> viewAllEquipment();
+                    case 2 -> addEquipment();
+                    case 3 -> updateEquipment();
+                    case 4 -> deleteEquipment();
+                    case 5 -> running = false;
+                    default -> System.out.println(
+                            "Invalid choice. Please select 1 to 5.");
+                }
+            }
+        }
+    // Display all equipment from the database
+    private void viewAllEquipment() {
+
+        try {
+            List<Equipment> equipmentList =
+                    equipmentService.findAllEquipment();
+
+            System.out.println("\n========== ALL EQUIPMENT ==========");
+
+            if (equipmentList.isEmpty()) {
+                System.out.println("No equipment found.");
+                return;
+            }
+
+            for (Equipment equipment : equipmentList) {
+                System.out.println("----------------------------------------");
+                System.out.println("Equipment ID: " +
+                        equipment.getEquipmentId());
+                System.out.println("Equipment name: " +
+                        equipment.getName());
+            }
+
+            System.out.println("----------------------------------------");
+            System.out.println("Total equipment: " +
+                    equipmentList.size());
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to load equipment: " +
+                    e.getMessage());
+        }
+    }
+    // Create new equipment
+    private void addEquipment() {
+
+        System.out.println("\n========== ADD EQUIPMENT ==========");
+
+        String name = input.readString("Enter equipment name: ");
+
+        if (!input.readYesNo("Confirm creation (yes/no): ")) {
+            System.out.println("Operation cancelled.");
+            return;
+        }
+
+        try {
+            Equipment equipment = new Equipment(name);
+
+            Equipment savedEquipment =
+                    equipmentService.addEquipment(equipment);
+
+            System.out.println("Equipment added successfully!");
+            System.out.println("Equipment ID: " +
+                    savedEquipment.getEquipmentId());
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to add equipment: " +
+                    e.getMessage());
+        }
+    }
+    // Update existing equipment
+    private void updateEquipment() {
+
+        System.out.println("\n========== UPDATE EQUIPMENT ==========");
+
+        viewAllEquipment();
+
+        int equipmentId = input.readInt("Enter equipment ID: ");
+
+        try {
+            Optional<Equipment> result =
+                    equipmentService.findById(equipmentId);
+
+            if (result.isEmpty()) {
+                System.out.println("Equipment not found.");
+                return;
+            }
+
+            Equipment equipment = result.get();
+
+            System.out.println("Current name: " +
+                    equipment.getName());
+
+            String name = input.readString("Enter new name: ");
+
+            if (!input.readYesNo("Confirm update (yes/no): ")) {
+                System.out.println("Update cancelled.");
+                return;
+            }
+
+            equipment.setName(name);
+
+            boolean updated =
+                    equipmentService.updateEquipment(equipment);
+
+            System.out.println(updated
+                    ? "Equipment updated successfully!"
+                    : "Equipment update failed.");
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to update equipment: " +
+                    e.getMessage());
+        }
+    }
+    // Delete existing equipment
+    private void deleteEquipment() {
+
+        System.out.println("\n========== DELETE EQUIPMENT ==========");
+
+        viewAllEquipment();
+
+        int equipmentId = input.readInt("Enter equipment ID: ");
+
+        try {
+            Optional<Equipment> result =
+                    equipmentService.findById(equipmentId);
+
+            if (result.isEmpty()) {
+                System.out.println("Equipment not found.");
+                return;
+            }
+
+            System.out.println("Selected equipment: " +
+                    result.get().getName());
+
+            // Check whether equipment is assigned to any classroom
+            boolean assigned = classroomService.findAllClassrooms()
+                    .stream()
+                    .flatMap(classroom -> classroom.getEquipment().stream())
+                    .anyMatch(equipment ->
+                            equipment.getEquipmentId() == equipmentId);
+
+            if (assigned) {
+                System.out.println(
+                        "Cannot delete equipment. It is assigned to a classroom.");
+                return;
+            }
+
+            if (!input.readYesNo("Confirm deletion (yes/no): ")) {
+                System.out.println("Deletion cancelled.");
+                return;
+            }
+
+            boolean deleted =
+                    equipmentService.deleteEquipment(equipmentId);
+
+            System.out.println(deleted
+                    ? "Equipment deleted successfully!"
+                    : "Equipment deletion failed.");
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to delete equipment: " +
+                    e.getMessage());
+        }
+    }
+
+
 
             // Retrieves and displays all classrooms
             private void viewAllClassrooms() {
