@@ -5,6 +5,7 @@ import lexicon.se.model.Customer;
 import lexicon.se.model.UserAccount;
 import lexicon.se.service.AuthService;
 import java.util.Scanner;
+import lexicon.se.enums.RoleType;
 
 // Controls the main console application
 public class ConsoleApplication {
@@ -87,8 +88,25 @@ public class ConsoleApplication {
 
             // Display successful login message
             System.out.println("\nLogin successful!");
+            // Get the role of the logged-in user
+            RoleType roleType = user.getRole().getRoleName();
 
-            System.out.println("Welcome, " + user.getFullName());
+            // Open the menu based on the user role
+            if (roleType == RoleType.ADMIN) {
+
+                AdminMenu adminMenu = new AdminMenu(input);
+                adminMenu.start(user);
+
+            } else if (roleType == RoleType.COMPANY_USER
+                    || roleType == RoleType.INDIVIDUAL_USER) {
+
+
+                System.out.println("Welcome, " + user.getFullName());
+                // Customer menu will be connected later
+
+            } else {
+                System.out.println("Unknown user role.");
+            }
 
             // Admin and customer menus will be connected next
 
