@@ -55,7 +55,7 @@ public class UserAccountDAOManualTest {
                     role,
                     "Manual Test User",
                     email,
-                    "dummyHash"
+                    "Test123"
             );
 
             // Test 1: Save user account
@@ -75,11 +75,19 @@ public class UserAccountDAOManualTest {
                     () -> System.out.println("User not found")
             );
 
-            // Test 3: Find by email
+            // Test 3: Find by email and check password
             System.out.println("\n=== Find By Email Test ===");
 
             userAccountDAO.findByEmail(email).ifPresentOrElse(
-                    result -> System.out.println(result.getEmail()),
+                    result -> {
+                        System.out.println("Email: " + result.getEmail());
+
+                        System.out.println("Correct password matches: "
+                                + "Test123".equals(result.getPassword()));
+
+                        System.out.println("Wrong password matches: "
+                                + "Wrong123".equals(result.getPassword()));
+                    },
                     () -> System.out.println("User not found")
             );
 
@@ -100,14 +108,20 @@ public class UserAccountDAOManualTest {
             System.out.println("\n=== Update User Account Test ===");
 
             savedUser.setFullName("Updated Test User");
+            savedUser.setPassword("NewTest123");
 
             boolean updated = userAccountDAO.update(savedUser);
 
             System.out.println("Updated: " + updated);
 
             userAccountDAO.findById(userId).ifPresent(
-                    result -> System.out.println(result.getFullName())
-            );
+                    result -> {
+                        System.out.println(result.getFullName());
+
+            System.out.println("Password updated: "
+                    + "NewTest123".equals(result.getPassword()));
+        }
+);
 
         } catch (Exception e) {
 
