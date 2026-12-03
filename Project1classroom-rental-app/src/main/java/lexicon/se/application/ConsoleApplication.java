@@ -100,11 +100,11 @@ public class ConsoleApplication {
             } else if (roleType == RoleType.COMPANY_USER
                     || roleType == RoleType.INDIVIDUAL_USER) {
 
+                // Open the customer menu
+                CustomerMenu customerMenu = new CustomerMenu(input);
+                customerMenu.start(user);
 
-                System.out.println("Welcome, " + user.getFullName());
-                // Customer menu will be connected later
-
-            } else {
+            }else {
                 System.out.println("Unknown user role.");
             }
 
