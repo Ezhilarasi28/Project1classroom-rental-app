@@ -73,10 +73,35 @@ public class ConsoleApplication {
     // Handles user login
     private void login() {
 
-        System.out.println("\n=== LOGIN ===");
+        System.out.println("\n=============== LOGIN ===============");
 
-        // Login logic will be added next
-        System.out.println("Login feature coming soon.");
+        // Collect login details
+        String email = input.readString("Enter email: ");
+
+        String password = input.readString("Enter password: ");
+
+        try {
+
+            // Validate email and password
+            UserAccount user = authService.login(email, password);
+
+            // Display successful login message
+            System.out.println("\nLogin successful!");
+
+            System.out.println("Welcome, " + user.getFullName());
+
+            // Admin and customer menus will be connected next
+
+        } catch (IllegalArgumentException e) {
+
+            // Handle invalid login details
+            System.out.println("Login failed: " + e.getMessage());
+
+        } catch (RuntimeException e) {
+
+            // Handle unexpected errors
+            System.out.println("Login failed. Please try again.");
+        }
     }
 
     // Handles customer registration
