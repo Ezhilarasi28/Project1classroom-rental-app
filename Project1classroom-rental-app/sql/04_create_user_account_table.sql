@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS user_account (
     role_id INT NOT NULL,
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
 
     FOREIGN KEY (customer_id)
         REFERENCES customers(customer_id),
