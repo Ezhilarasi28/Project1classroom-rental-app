@@ -1,4 +1,15 @@
 package lexicon.se.application;
+import lexicon.se.model.Classroom;
+import lexicon.se.model.Equipment;
+import lexicon.se.model.Booking;
+import lexicon.se.service.ClassroomService;
+import lexicon.se.service.EquipmentService;
+import lexicon.se.service.BookingService;
+
+import java.util.List;
+import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import lexicon.se.model.UserAccount;
 
@@ -6,10 +17,16 @@ import lexicon.se.model.UserAccount;
 public class CustomerMenu {
 
     private final InputHelper input;
+    private final ClassroomService classroomService;
+    private final EquipmentService equipmentService;
+    private final BookingService bookingService;
 
     // Constructor
     public CustomerMenu(InputHelper input) {
         this.input = input;
+        this.classroomService = new ClassroomService();
+        this.equipmentService = new EquipmentService();
+        this.bookingService = new BookingService();
     }
 
     // Starts the customer menu
@@ -27,9 +44,8 @@ public class CustomerMenu {
 
             switch (choice) {
 
-                case 1 -> System.out.println("View classrooms");
-
-                case 2 -> System.out.println("Search available rooms");
+                case 1 -> viewClassrooms();
+                case 2 -> searchAvailableRooms();
 
                 case 3 -> System.out.println("Create booking");
 
@@ -44,6 +60,192 @@ public class CustomerMenu {
                         "Invalid choice. Please select 1 to 5.");
             }
         }
+    }
+    // Display all classrooms to the customer
+    private void viewClassrooms() {
+
+        try {
+            List<Classroom> classrooms =
+                    classroomService.findAllClassrooms();
+
+            System.out.println("\n========== ALL CLASSROOMS ==========");
+
+            if (classrooms.isEmpty()) {
+                System.out.println("No classrooms found.");
+                return;
+            }
+
+            for (Classroom classroom : classrooms) {
+
+                System.out.println("----------------------------------------");
+
+                System.out.println("Classroom ID: " +
+                        classroom.getClassroomId());
+
+                System.out.println("Classroom name: " +
+                        classroom.getName());
+
+                System.out.println("Capacity: " +
+                        classroom.getCapacity());
+
+                System.out.println("Accessible: " +
+                        (classroom.isAccessible() ? "Yes" : "No"));
+
+                // Get equipment names using Stream API
+                List<String> equipmentNames = classroom.getEquipment()
+                        .stream()
+                        .map(Equipment::getName)
+                        .toList();
+
+                System.out.println("Equipment: " +
+                        (equipmentNames.isEmpty()
+                                ? "None"
+                                : String.join(", ", equipmentNames)));
+            }
+
+            System.out.println("----------------------------------------");
+
+            System.out.println("Total classrooms: " +
+                    classrooms.size());
+
+        } catch (RuntimeException e) {
+            System.out.println("Failed to load classrooms: " +
+                    e.getMessage());
+        }
+    }
+    // Search for available classrooms
+    private void searchAvailableRooms() {
+
+        System.out.println("\n========== SEARCH AVAILABLE ROOMS ==========");
+
+        try {
+            LocalDate date =
+                    input.readDate("Enter booking date (YYYY-MM-DD): ");
+
+            LocalTime startTime =
+                    input.readTime("Enter start time (HH:mm): ");
+
+            LocalTime endTime =
+                    input.readTime("Enter end time (HH:mm): ");
+
+            int capacity =
+                    input.readInt("Enter required capacity: ");
+
+            boolean accessible =
+                    input.readYesNo("Require accessibility (yes/no): ");
+
+            List<Integer> equipmentIds = selectEquipment();
+
+            // Search using the customer's requirements
+            List<Classroom> classrooms =
+                    classroomService.findAvailableRooms(
+                            date,
+                            startTime,
+                            endTime,
+                            capacity,
+                            equipmentIds,
+                            accessible
+                    );
+
+            displayAvailableRooms(classrooms);
+
+        } catch (RuntimeException e) {
+            System.out.println("Search failed: " + e.getMessage());
+        }
+    }
+    // Allow the customer to select required equipment
+    private List<Integer> selectEquipment() {
+
+        List<Equipment> equipmentList =
+                equipmentService.findAllEquipment();
+
+        List<Integer> equipmentIds = new ArrayList<>();
+
+        System.out.println("\nAvailable equipment:");
+
+        for (Equipment equipment : equipmentList) {
+            System.out.println(
+                    equipment.getEquipmentId() + ". " +
+                            equipment.getName());
+        }
+
+        String selection = input.readString(
+                "Enter equipment IDs separated by commas " +
+                        "(or press Enter for none): ");
+
+        if (selection.isBlank()) {
+            return equipmentIds;
+        }
+
+        for (String value : selection.split(",", -1)) {
+
+            int equipmentId;
+
+            try {
+                equipmentId = Integer.parseInt(value.trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(
+                        "Invalid equipment ID.");
+            }
+
+            boolean exists = equipmentList.stream()
+                    .anyMatch(equipment ->
+                            equipment.getEquipmentId() == equipmentId);
+
+            if (!exists) {
+                throw new IllegalArgumentException(
+                        "Equipment not found: " + equipmentId);
+            }
+
+            // Prevent duplicate equipment IDs
+            if (!equipmentIds.contains(equipmentId)) {
+                equipmentIds.add(equipmentId);
+            }
+        }
+
+        return equipmentIds;
+    }
+    // Display classrooms that match the search requirements
+    private void displayAvailableRooms(List<Classroom> classrooms) {
+
+        System.out.println("\n========== AVAILABLE CLASSROOMS ==========");
+
+        if (classrooms.isEmpty()) {
+            System.out.println("No available classrooms found.");
+            return;
+        }
+
+        for (Classroom classroom : classrooms) {
+
+            System.out.println("----------------------------------------");
+
+            System.out.println("Classroom ID: " +
+                    classroom.getClassroomId());
+
+            System.out.println("Classroom name: " +
+                    classroom.getName());
+
+            System.out.println("Capacity: " +
+                    classroom.getCapacity());
+
+            System.out.println("Accessible: " +
+                    (classroom.isAccessible() ? "Yes" : "No"));
+
+            List<String> equipmentNames = classroom.getEquipment()
+                    .stream()
+                    .map(Equipment::getName)
+                    .toList();
+
+            System.out.println("Equipment: " +
+                    (equipmentNames.isEmpty()
+                            ? "None"
+                            : String.join(", ", equipmentNames)));
+        }
+
+        System.out.println("----------------------------------------");
+
+        System.out.println("Total available classrooms: " +
+                classrooms.size());
     }
 
     // Displays customer menu options
