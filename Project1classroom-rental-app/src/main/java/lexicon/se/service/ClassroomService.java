@@ -8,16 +8,21 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
+import lexicon.se.dao.BookingDAO;
+import lexicon.se.dao.impl.BookingDAOImpl;
 
 
 public class ClassroomService {
 
     // DAO reference for database operations
     private final ClassroomDAO classroomDAO;
+    private final BookingDAO bookingDAO;
 
     // Initialise the ClassroomDAO
     public ClassroomService() {
+
         this.classroomDAO = new ClassroomDAOImpl();
+        this.bookingDAO = new BookingDAOImpl();
     }
 
     /*
@@ -193,15 +198,21 @@ public class ClassroomService {
      */
     public boolean deleteClassroom(int classroomId) {
 
-        // Check if the classroom exists
+        // Check whether the classroom exists
         if (classroomDAO.findById(classroomId).isEmpty()) {
             throw new IllegalArgumentException(
-                    "Classroom not found."
-            );
+                    "Classroom not found.");
         }
 
-        // Delete the classroom
+        // Prevent deletion if the classroom has bookings
+        if (!bookingDAO.findByClassroomId(classroomId).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Cannot delete classroom. It has existing bookings.");
+        }
+
+        // Delete the classroom if there are no bookings
         return classroomDAO.delete(classroomId);
+
     }
 
     /*
