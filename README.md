@@ -1030,3 +1030,4 @@ Developed as part of the Java Software Developer course at Lexicon. 2. Project O
 - Test positive and negative booking scenarios.
 - Maintain project documentation.
 
+**Project Status:** Completed successfully with all required features, manual testing, and 20 passing JUnit tests.
